@@ -1,3 +1,5 @@
+Before any work, read `docs/PLAN.md` and follow its working rules.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
