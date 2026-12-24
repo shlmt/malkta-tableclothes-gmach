@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Circle, RectangleHorizontal, Square } from "lucide-react";
+import { formatDate } from "./calendar-dates";
+import EventCalendar from "./event-calendar";
 import styles from "./page.module.css";
 
 type Tablecloth = {
@@ -29,7 +31,9 @@ function colorOrder(swatch: string) {
   return 60 * ((red - green) / difference + 4);
 }
 
-export default function Catalog({ tablecloths }: { tablecloths: Tablecloth[] }) {
+export default function Catalog({ tablecloths, today }: { tablecloths: Tablecloth[]; today: string }) {
+  const [eventDate, setEventDate] = useState<string | null>(null);
+  const [choosingDate, setChoosingDate] = useState(true);
   const [mode, setMode] = useState<"size" | "color">("size");
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
@@ -77,12 +81,17 @@ export default function Catalog({ tablecloths }: { tablecloths: Tablecloth[] }) 
       : [...new Set([...current, ...shapeSizes])]);
   }
 
+  if (choosingDate) {
+    return <div className={styles.content}><EventCalendar today={today} initialDate={eventDate} onContinue={(date) => { setEventDate(date); setChoosingDate(false); }} /></div>;
+  }
+
   return (
     <div className={styles.content}>
       <section className={styles.intro}>
         <p className={styles.eyebrow}>לשמחות שלכם, באהבה</p>
         <h1>בוחרות מפות לשולחן</h1>
-        <p>מגוון מפות קטיפה, בשילוב שמתאים לשמחה שלך.</p>
+        {eventDate && <p>תאריך השמחה: {formatDate(new Date(`${eventDate}T00:00:00Z`), "hebrew")} · {formatDate(new Date(`${eventDate}T00:00:00Z`), "gregory")} <button type="button" className={styles.changeDate} onClick={() => setChoosingDate(true)}>שינוי תאריך</button></p>}
+        <p>מוצג המלאי הכללי. זמינות לפי תאריך עדיין אינה מחושבת.</p>
       </section>
 
       <div className={styles.layout}>

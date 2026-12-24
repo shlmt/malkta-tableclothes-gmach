@@ -9,6 +9,7 @@
 .eyebrow { color: #9a6a55; font-size: 14px; font-weight: 700; }
 .intro h1 { margin: 8px 0; font-size: 38px; line-height: 1.25; }
 .intro > p:last-child { color: #65756a; font-size: 17px; }
+.changeDate { margin-inline-start: 8px; padding: 8px; border: 0; background: transparent; color: #96384a; font: inherit; text-decoration: underline; cursor: pointer; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 30px; align-items: start; }
 .catalog { min-width: 0; }
 .filters { padding: 24px; background: #e8eee8; }
@@ -66,7 +67,7 @@
 @media (max-width: 430px) { .grid { grid-template-columns: 1fr 1fr; gap: 9px; } .itemDetails { padding: 12px; } .itemBottom { align-items: start; flex-direction: column; } .swatch { height: 82px; } }
 
 .main { background: #f9f8f6; color: #25282a; }
-.content { max-width: 1220px; padding-bottom: 170px; }
+.content { max-width: 1220px; padding-bottom: 100px; }
 .intro { margin-bottom: 24px; }
 .eyebrow { color: #b94f58; }
 .layout { display: block; }
@@ -115,7 +116,7 @@
 .progress progress { display: block; margin-top: 5px; accent-color: #b34759; }
 @media (max-width: 1050px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 740px) {
-  .content { padding: 24px 16px 150px; }
+  .content { padding: 24px 16px 110px; }
   .filters { padding: 16px; }
   .filtersHeading { gap: 14px; }
   .mode { width: 100%; }
