@@ -22,8 +22,12 @@
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; }
 .selection { display: flex; min-height: 48px; flex-direction: column; justify-content: center; gap: 4px; }
 .selection span { color: #595451; font-size: 14px; }
-.continue { min-width: 130px; min-height: 48px; padding: 10px 20px; border: 0; border-radius: 4px; background: #a53e50; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.continue { display: inline-flex; min-width: 180px; min-height: 48px; align-items: center; justify-content: center; gap: 10px; padding: 10px 16px; border: 0; border-radius: 4px; background: #a53e50; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .continue:disabled { background: #d3c7c7; cursor: default; }
+.continue:has(.spinner) { background: #a53e50; }
+.spinner { width: 18px; height: 18px; flex: none; border: 2px solid #ffffff80; border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 @media (max-width: 740px) {
 	.days { gap: 0; border-top: 1px solid #e8dfdd; border-inline-start: 1px solid #e8dfdd; }
 	.days > * { border: 0; border-inline-end: 1px solid #e8dfdd; border-bottom: 1px solid #e8dfdd; }

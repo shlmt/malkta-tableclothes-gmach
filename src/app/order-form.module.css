@@ -3,6 +3,7 @@
 .order h1 { margin: 8px 0 12px; font-size: 32px; }
 .order h2 { margin-bottom: 14px; font-size: 20px; }
 .notice { color: #6b5349; line-height: 1.6; }
+.warning { margin-top: 12px; color: #843e18; font-weight: 700; }
 .summary, .form, .contact { margin-top: 30px; padding-top: 24px; border-top: 1px solid #e7dcda; }
 .summary > p { line-height: 1.7; }
 .items { list-style: none; margin: 14px 0 6px; }

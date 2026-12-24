@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Circle, RectangleHorizontal, Square } from "lucide-react";
-import { formatDate } from "./calendar-dates";
+import { addDays, formatDate, formatShortDate } from "./calendar-dates";
 import EventCalendar from "./event-calendar";
 import OrderForm from "./order-form";
+import { getAvailability } from "./order-action";
 import styles from "./page.module.css";
 
 export type Tablecloth = {
@@ -14,6 +15,8 @@ export type Tablecloth = {
   shade: string | null;
   swatch: string;
   quantity: number;
+  pickupWithoutHandoff: number;
+  returnWithoutHandoff: number;
 };
 
 function displaySize(size: string) {
@@ -32,8 +35,13 @@ function colorOrder(swatch: string) {
   return 60 * ((red - green) / difference + 4);
 }
 
-export default function Catalog({ tablecloths, today }: { tablecloths: Tablecloth[]; today: string }) {
+export default function Catalog({ today }: { today: string }) {
   const [eventDate, setEventDate] = useState<string | null>(null);
+  const [pickupDate, setPickupDate] = useState("");
+  const [tablecloths, setTablecloths] = useState<Tablecloth[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState(false);
+  const [selectionAdjusted, setSelectionAdjusted] = useState(false);
   const [choosingDate, setChoosingDate] = useState(true);
   const [mode, setMode] = useState<"size" | "color">("size");
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
@@ -42,6 +50,28 @@ export default function Catalog({ tablecloths, today }: { tablecloths: Tableclot
   const [selected, setSelected] = useState<Record<string, number>>({});
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [ordering, setOrdering] = useState(false);
+  const requestId = useRef(0);
+
+  async function loadAvailability(event: string, pickup: string) {
+    const request = ++requestId.current;
+    setLoading(true);
+    setAvailabilityError(false);
+    try {
+      const available = await getAvailability(event, pickup);
+      if (request !== requestId.current) return;
+      setTablecloths(available);
+      setSelectionAdjusted(available.some((item) => (selected[item.id] ?? 0) > item.quantity));
+      setSelected((current) => Object.fromEntries(available.map((item) => [item.id, Math.min(current[item.id] ?? 0, item.quantity)])));
+      setEventDate(event);
+      setPickupDate(pickup);
+      setChoosingDate(false);
+    } catch {
+      if (request !== requestId.current) return;
+      setAvailabilityError(true);
+    } finally {
+      if (request === requestId.current) setLoading(false);
+    }
+  }
 
   const sizes = [...new Set(tablecloths.map((item) => item.size))];
   const shapes = [
@@ -84,11 +114,14 @@ export default function Catalog({ tablecloths, today }: { tablecloths: Tableclot
   }
 
   if (choosingDate) {
-    return <div className={styles.content}><EventCalendar today={today} initialDate={eventDate} onContinue={(date) => { setEventDate(date); setChoosingDate(false); }} /></div>;
+    return <div className={styles.content}><EventCalendar today={today} initialDate={eventDate} loading={loading} onContinue={(date) => {
+      const previousDay = addDays(new Date(`${date}T00:00:00Z`), -1).toISOString().slice(0, 10);
+      void loadAvailability(date, previousDay < today ? date : previousDay);
+    }} />{availabilityError && <p role="alert">לא הצלחנו לבדוק זמינות. אפשר לנסות שוב.</p>}</div>;
   }
 
   if (ordering && eventDate) {
-    return <OrderForm eventDate={eventDate} items={chosen.map((item) => ({ ...item, selectedQuantity: selected[item.id] }))} onBack={() => setOrdering(false)} />;
+    return <OrderForm eventDate={eventDate} pickupDate={pickupDate} items={chosen.map((item) => ({ ...item, selectedQuantity: selected[item.id] }))} onBack={() => { setOrdering(false); void loadAvailability(eventDate, pickupDate); }} />;
   }
 
   return (
@@ -97,7 +130,23 @@ export default function Catalog({ tablecloths, today }: { tablecloths: Tableclot
         <p className={styles.eyebrow}>לשמחות שלכם, באהבה</p>
         <h1>בוחרות מפות לשולחן</h1>
         {eventDate && <p>תאריך השמחה: {formatDate(new Date(`${eventDate}T00:00:00Z`), "hebrew")} · {formatDate(new Date(`${eventDate}T00:00:00Z`), "gregory")} <button type="button" className={styles.changeDate} onClick={() => setChoosingDate(true)}>שינוי תאריך</button></p>}
-        <p>מוצג המלאי הכללי. זמינות לפי תאריך עדיין אינה מחושבת.</p>
+        {eventDate && <div className={styles.pickup}>
+          <strong>מועד איסוף</strong>
+          <div className={styles.filterOptions} role="group" aria-label="מועד איסוף">
+            {[-2, -1, 0].map((offset) => {
+              const date = addDays(new Date(`${eventDate}T00:00:00Z`), offset);
+              const value = date.toISOString().slice(0, 10);
+              if (value < today) return null;
+              return <button type="button" className={styles.filterOption} key={value} aria-pressed={pickupDate === value} onClick={() => void loadAvailability(eventDate, value)}>
+                {offset === 0 ? "ביום השמחה" : offset === -1 ? "יום לפני" : "יומיים לפני"} · {formatShortDate(date)}
+              </button>;
+            })}
+          </div>
+          <p>הזמינות מוצגת לפי מועד האיסוף שנבחר. איסוף ביום החזרה של הזמנה אחרת יתואם עם המנהלת.</p>
+          {loading && <p className={styles.visuallyHidden} role="status">מעדכנות זמינות...</p>}
+          {availabilityError && <p role="alert">לא הצלחנו לעדכן זמינות. אפשר לנסות שוב.</p>}
+          {selectionAdjusted && <p role="status">הבחירה עודכנה בהתאם למלאי הזמין במועד החדש.</p>}
+        </div>}
       </section>
 
       <div className={styles.layout}>
@@ -151,14 +200,16 @@ export default function Catalog({ tablecloths, today }: { tablecloths: Tableclot
                     <div className={styles.itemDetails}>
                       <h3>{item.color}{item.shade ? ` · ${item.shade}` : ""}{item.size.startsWith("מיוחדת · ") ? " · מיוחדת" : ""}</h3>
                       <p>{displaySize(item.size)}</p>
-                      <span className={styles.stock}>סה״כ {item.quantity} במלאי</span>
+                      <span className={styles.stock}>{item.quantity > 0 ? `${item.quantity} זמינות` : "לא זמינה במועד זה"}</span>
+                      {(selected[item.id] ?? 0) > item.pickupWithoutHandoff && <p className={styles.handoff}>חלק מהמפות חוזרות ביום האיסוף. יש לוודא עם המנהלת שהן הוחזרו.</p>}
+                      {(selected[item.id] ?? 0) > item.returnWithoutHandoff && <p className={styles.handoff}>חלק מהמפות נדרשות להזמנה נוספת סמוך למועד ההחזרה. יש להחזירן בתוך יומיים.</p>}
                       <div className={styles.quantityControls}>
                         <label className={styles.quantityLabel}>
                           <span>כמות</span>
-                          <input type="number" min="0" max={item.quantity} inputMode="numeric" aria-label={`כמות ${item.color} ${item.shade ?? ""} ${displaySize(item.size)}`} value={selected[item.id] || ""} placeholder="0" onChange={(event) => setQuantity(item, Number(event.target.value))} />
+                          <input type="number" min="0" max={item.quantity} disabled={loading || item.quantity === 0} inputMode="numeric" aria-label={`כמות ${item.color} ${item.shade ?? ""} ${displaySize(item.size)}`} value={selected[item.id] || ""} placeholder="0" onChange={(event) => setQuantity(item, Number(event.target.value))} />
                         </label>
-                        <button type="button" className={styles.allButton} aria-pressed={selected[item.id] === item.quantity} onClick={() => setQuantity(item, selected[item.id] === item.quantity ? 0 : item.quantity)}>
-                          {selected[item.id] === item.quantity ? "נבחר הכול" : "בחרי הכול"}
+                        <button type="button" className={styles.allButton} disabled={loading || item.quantity === 0} aria-pressed={item.quantity > 0 && selected[item.id] === item.quantity} onClick={() => setQuantity(item, selected[item.id] === item.quantity ? 0 : item.quantity)}>
+                          {item.quantity > 0 && selected[item.id] === item.quantity ? "נבחר הכול" : "בחרי הכול"}
                         </button>
                       </div>
                     </div>
@@ -188,7 +239,7 @@ export default function Catalog({ tablecloths, today }: { tablecloths: Tableclot
             <progress value={Math.min(total, target)} max={target} aria-label="התקדמות לבחירת הכמות הרצויה" />
           </div>}
           <button type="button" className={`${styles.summaryToggle} ${styles.summaryExpand}`} aria-expanded={summaryOpen} aria-controls="selection-details" onClick={() => setSummaryOpen(!summaryOpen)}>{summaryOpen ? "סגירת הסיכום" : "לסיכום הבחירה"}</button>
-          <button type="button" className={styles.summaryToggle} disabled={total === 0} onClick={() => { setOrdering(true); window.scrollTo(0, 0); }}>להמשך ההזמנה</button>
+          <button type="button" className={styles.summaryToggle} disabled={loading || availabilityError || total === 0} onClick={() => { setOrdering(true); window.scrollTo(0, 0); }}>להמשך ההזמנה</button>
         </div>
       </aside>
     </div>

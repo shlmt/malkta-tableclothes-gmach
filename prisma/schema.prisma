@@ -24,6 +24,7 @@ model Order {
   phone     String
   email     String?
   eventDate DateTime    @db.Date
+  pickupDate DateTime   @db.Date
   createdAt DateTime    @default(now())
   items     OrderItem[]
 }

@@ -9,9 +9,10 @@ const weekdays = ["ראשון", "שני", "שלישי", "רביעי", "חמיש�
 const gregorianMonth = new Intl.DateTimeFormat("he-IL", { month: "long", timeZone: "UTC" });
 const shortMonths = ["ינו.", "פבר.", "מרץ", "אפר.", "מאי", "יוני", "יולי", "אוג.", "ספט.", "אוק.", "נוב.", "דצמ."];
 
-export default function EventCalendar({ today, initialDate, onContinue }: {
+export default function EventCalendar({ today, initialDate, loading, onContinue }: {
   today: string;
   initialDate: string | null;
+  loading: boolean;
   onContinue: (date: string) => void;
 }) {
   const [selected, setSelected] = useState(initialDate);
@@ -32,12 +33,12 @@ export default function EventCalendar({ today, initialDate, onContinue }: {
         <span>בחרי את תאריך האירוע</span>
       </div>
       <div className={styles.header}>
-        <button type="button" aria-label="החודש הקודם" title="החודש הקודם" disabled={month.getTime() <= currentMonth.getTime()} onClick={() => changeMonth(-1)}><ChevronRight aria-hidden="true" /></button>
+        <button type="button" aria-label="החודש הקודם" title="החודש הקודם" disabled={loading || month.getTime() <= currentMonth.getTime()} onClick={() => changeMonth(-1)}><ChevronRight aria-hidden="true" /></button>
         <div className={styles.monthTitle} aria-live="polite">
           <h2>{hebrewMonth(month)}</h2>
           <span>{gregorianMonthRange(month, lastDay)}</span>
         </div>
-        <button type="button" aria-label="החודש הבא" title="החודש הבא" onClick={() => changeMonth(1)}><ChevronLeft aria-hidden="true" /></button>
+        <button type="button" aria-label="החודש הבא" title="החודש הבא" disabled={loading} onClick={() => changeMonth(1)}><ChevronLeft aria-hidden="true" /></button>
       </div>
       <div className={styles.weekdays} aria-hidden="true">
         {weekdays.map((day) => <span key={day}>{day}</span>)}
@@ -46,7 +47,7 @@ export default function EventCalendar({ today, initialDate, onContinue }: {
         {days.map((date, index) => {
           if (!date) return <span key={`empty-${index}`} />;
           const value = date.toISOString().slice(0, 10);
-          return <button type="button" key={value} disabled={value < today} aria-pressed={selected === value} aria-label={`${weekdays[date.getUTCDay()]}, ${formatDate(date, "gregory")}, ${formatDate(date, "hebrew")}`} onClick={() => setSelected(value)}>
+          return <button type="button" key={value} disabled={loading || value < today} aria-pressed={selected === value} aria-label={`${weekdays[date.getUTCDay()]}, ${formatDate(date, "gregory")}, ${formatDate(date, "hebrew")}`} onClick={() => setSelected(value)}>
             <strong>{hebrewDay(date)}</strong>
             <span>{date.getUTCDate()}{date.getUTCDate() === 1 && <> <span className={styles.longMonth}>{gregorianMonth.format(date)}</span><span className={styles.shortMonth}>{shortMonths[date.getUTCMonth()]}</span></>}</span>
           </button>;
@@ -56,7 +57,9 @@ export default function EventCalendar({ today, initialDate, onContinue }: {
         <div className={styles.selection} aria-live="polite">
           {selected ? <><strong>{formatDate(new Date(`${selected}T00:00:00Z`), "hebrew")}</strong><span>{formatDate(new Date(`${selected}T00:00:00Z`), "gregory")}</span></> : <span>טרם נבחר תאריך</span>}
         </div>
-        <button type="button" className={styles.continue} disabled={!selected} onClick={() => selected && onContinue(selected)}>לבחירת מפות</button>
+        <button type="button" className={styles.continue} disabled={!selected || loading} onClick={() => selected && onContinue(selected)}>
+          {loading ? <><span className={styles.spinner} aria-hidden="true" /><span role="status">בודקות זמינות...</span></> : "לבחירת מפות"}
+        </button>
       </div>
     </section>
   );
