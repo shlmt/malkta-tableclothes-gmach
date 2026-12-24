@@ -1,0 +1,34 @@
+.order { max-width: 760px; margin: auto; padding: 48px 24px 80px; }
+.eyebrow { color: #a53e50; font-size: 15px; font-weight: 700; }
+.order h1 { margin: 8px 0 12px; font-size: 32px; }
+.order h2 { margin-bottom: 14px; font-size: 20px; }
+.notice { color: #6b5349; line-height: 1.6; }
+.summary, .form, .contact { margin-top: 30px; padding-top: 24px; border-top: 1px solid #e7dcda; }
+.summary > p { line-height: 1.7; }
+.items { list-style: none; margin: 14px 0 6px; }
+.items li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e7dcda; }
+.items small { display: block; margin-top: 4px; color: #5b5653; font-size: 14px; }
+.swatch { width: 24px; height: 24px; border: 1px solid #0003; border-radius: 50%; }
+.summaryFooter { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 32px 0; direction: ltr; }
+.summaryTotal { text-align: left; direction: rtl; color: #96384a; }
+.summaryBack { min-height: 44px; padding: 8px; border: 0; background: transparent; color: #96384a; font: inherit; text-decoration: underline; cursor: pointer; direction: rtl; }
+.summaryBack:disabled { opacity: .6; cursor: default; }
+.form { display: grid; gap: 16px; }
+.form h2 { margin-bottom: 0; }
+.form label { display: grid; gap: 7px; max-width: 440px; font-weight: 700; }
+.form input:not([type="hidden"]) { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid #cbbfba; border-radius: 4px; background: #fff; font: inherit; font-weight: 400; }
+.error { color: #9c2233; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.actions button { min-height: 48px; padding: 10px 20px; border: 1px solid #a53e50; border-radius: 4px; background: #a53e50; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.actions button:disabled { opacity: .6; cursor: default; }
+.contact p { margin-top: 8px; text-align: start; }
+@media (max-width: 740px) {
+	.order { padding: 28px 16px 60px; }
+	.order h1 { font-size: 27px; }
+	.items li { grid-template-columns: 24px minmax(0, 1fr); }
+	.items li > strong { grid-column: 2; }
+	.summaryFooter { gap: 8px; }
+	.summaryBack { padding-inline: 8px; font-size: 14px; white-space: nowrap; }
+	.actions { flex-wrap: nowrap; }
+	.actions button { flex: 1; min-width: 0; padding-inline: 6px; font-size: 14px; white-space: nowrap; }
+}

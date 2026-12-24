@@ -87,3 +87,12 @@ export function formatDate(date: Date, calendar: "gregory" | "hebrew") {
     timeZone: "UTC",
   }).format(date);
 }
+
+export function formatShortDate(date: Date) {
+  return new Intl.DateTimeFormat("he-IL-u-ca-gregory", {
+    day: "numeric",
+    month: "numeric",
+    year: "2-digit",
+    timeZone: "UTC",
+  }).format(date);
+}

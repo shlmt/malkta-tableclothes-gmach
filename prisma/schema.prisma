@@ -15,4 +15,25 @@ model Tablecloth {
   swatch   String
   quantity Int
   position Int
+  orderItems OrderItem[]
+}
+
+model Order {
+  id        String      @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  eventDate DateTime    @db.Date
+  createdAt DateTime    @default(now())
+  items     OrderItem[]
+}
+
+model OrderItem {
+  orderId      String
+  tableclothId String
+  quantity     Int
+  order        Order      @relation(fields: [orderId], references: [id])
+  tablecloth   Tablecloth @relation(fields: [tableclothId], references: [id])
+
+  @@id([orderId, tableclothId])
 }

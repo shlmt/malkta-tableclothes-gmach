@@ -4,9 +4,10 @@ import { useState } from "react";
 import { Circle, RectangleHorizontal, Square } from "lucide-react";
 import { formatDate } from "./calendar-dates";
 import EventCalendar from "./event-calendar";
+import OrderForm from "./order-form";
 import styles from "./page.module.css";
 
-type Tablecloth = {
+export type Tablecloth = {
   id: string;
   size: string;
   color: string;
@@ -40,6 +41,7 @@ export default function Catalog({ tablecloths, today }: { tablecloths: Tableclot
   const [needed, setNeeded] = useState("");
   const [selected, setSelected] = useState<Record<string, number>>({});
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [ordering, setOrdering] = useState(false);
 
   const sizes = [...new Set(tablecloths.map((item) => item.size))];
   const shapes = [
@@ -83,6 +85,10 @@ export default function Catalog({ tablecloths, today }: { tablecloths: Tableclot
 
   if (choosingDate) {
     return <div className={styles.content}><EventCalendar today={today} initialDate={eventDate} onContinue={(date) => { setEventDate(date); setChoosingDate(false); }} /></div>;
+  }
+
+  if (ordering && eventDate) {
+    return <OrderForm eventDate={eventDate} items={chosen.map((item) => ({ ...item, selectedQuantity: selected[item.id] }))} onBack={() => setOrdering(false)} />;
   }
 
   return (
@@ -181,7 +187,8 @@ export default function Catalog({ tablecloths, today }: { tablecloths: Tableclot
             <strong>{total >= target ? "הגעת לכמות" : `עוד ${target - total} להשלמה`}</strong>
             <progress value={Math.min(total, target)} max={target} aria-label="התקדמות לבחירת הכמות הרצויה" />
           </div>}
-          <button type="button" className={styles.summaryToggle} aria-expanded={summaryOpen} aria-controls="selection-details" onClick={() => setSummaryOpen(!summaryOpen)}>{summaryOpen ? "סגירת הסיכום" : "לסיכום הבחירה"}</button>
+          <button type="button" className={`${styles.summaryToggle} ${styles.summaryExpand}`} aria-expanded={summaryOpen} aria-controls="selection-details" onClick={() => setSummaryOpen(!summaryOpen)}>{summaryOpen ? "סגירת הסיכום" : "לסיכום הבחירה"}</button>
+          <button type="button" className={styles.summaryToggle} disabled={total === 0} onClick={() => { setOrdering(true); window.scrollTo(0, 0); }}>להמשך ההזמנה</button>
         </div>
       </aside>
     </div>

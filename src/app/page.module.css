@@ -98,6 +98,7 @@
 .quantityLabel input { width: 100%; min-width: 0; height: 44px; padding: 0 3px; border: 1px solid #d5ccc8; border-radius: 4px; appearance: textfield; background: #fff; color: #262626; font: inherit; font-size: 16px; text-align: center; }
 .quantityLabel input::-webkit-inner-spin-button, .quantityLabel input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .allButton, .summaryToggle { min-height: 44px; border: 0; border-radius: 4px; background: #a53e50; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.summaryToggle:disabled { opacity: .5; cursor: default; }
 .allButton { flex: 1.4; padding: 8px; }
 .allButton[aria-pressed="true"] { border: 1px solid #a53e50; background: #f7e9eb; color: #842f40; }
 .allButton:active, .summaryToggle:active { transform: scale(.97); }
@@ -106,6 +107,7 @@
 .summaryCount { display: flex; flex-direction: column; gap: 4px; min-width: 130px; font-size: 16px; }
 .summaryCount strong { color: #96384a; font-size: 20px; }
 .summaryToggle { min-width: 150px; margin-inline-start: auto; padding: 10px 18px; }
+.summaryExpand { order: -1; margin-inline: 0; border: 1px solid #a53e50; background: transparent; color: #8d293a; }
 .summaryDetails { max-height: min(45vh, 360px); overflow-y: auto; padding-top: 12px; }
 .summaryEmpty { padding: 12px 0; }
 .chosen { margin-top: 0; }
@@ -116,7 +118,7 @@
 .progress progress { display: block; margin-top: 5px; accent-color: #b34759; }
 @media (max-width: 1050px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 740px) {
-  .content { padding: 24px 16px 110px; }
+  .content { padding: 24px 16px 180px; }
   .filters { padding: 16px; }
   .filtersHeading { gap: 14px; }
   .mode { width: 100%; }
@@ -127,9 +129,10 @@
   .itemDetails { padding: 12px; }
   .swatch { height: 68px; }
   .summary { padding: 0 16px env(safe-area-inset-bottom); }
-  .summaryBar { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 72px; gap: 8px 12px; }
-  .summaryCount { min-width: 0; flex: 1; }
+  .summaryBar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 72px; gap: 8px 12px; }
+  .summaryCount { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 10px; min-width: 0; }
   .summaryCount strong { font-size: 19px; }
-  .summaryToggle { min-width: 0; padding: 10px 12px; }
+  .summaryToggle { grid-row: 3; width: 100%; min-width: 0; margin: 0; padding: 10px 12px; }
+  .summaryExpand { width: auto; justify-self: start; }
   .progress { grid-column: 1 / -1; grid-row: 2; max-width: none; font-size: 15px; }
 }

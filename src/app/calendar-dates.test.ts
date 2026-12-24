@@ -1,10 +1,11 @@
 import { expect, test } from "vitest";
-import { addDays, formatDate, gregorianMonthRange, hebrewDay, hebrewMonth, hebrewMonthDays, startOfHebrewMonth } from "./calendar-dates";
+import { addDays, formatDate, formatShortDate, gregorianMonthRange, hebrewDay, hebrewMonth, hebrewMonthDays, startOfHebrewMonth } from "./calendar-dates";
 
 test("formats the same date in both calendars", () => {
   const date = new Date("2024-04-23T00:00:00.000Z");
 
   expect(formatDate(date, "gregory")).toContain("אפריל");
+  expect(formatShortDate(new Date("2026-02-12T00:00:00Z"))).toBe("12.2.26");
   expect(formatDate(date, "hebrew")).toBe("ט״ו בניסן תשפ״ד");
 });
 
