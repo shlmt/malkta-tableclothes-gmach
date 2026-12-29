@@ -39,8 +39,8 @@ export default function OrderForm({ eventDate, pickupDate, items, onBack }: { ev
           <strong className={styles.summaryTotal}>סה״כ מפות: {totalMaps}</strong>
           {!state.success && <button type="button" className={styles.summaryBack} disabled={pending} onClick={onBack}>חזרה לבחירת מפות</button>}
         </div>
-        <p>יש להחזיר את המבסות ויבשות עד <strong>{returnDeadline(date, thirdDayAllowed ? 3 : 2)}</strong>.</p>
-        {thirdDayAllowed && <p>אם תתקבל הזמנה נוספת למה, תתבקשי להחזיר עד {returnDeadline(date, 2)}.</p>}
+        <p>יש להחזיר את המפות מכובסות ויבשות עד <strong>{returnDeadline(date, thirdDayAllowed ? 3 : 2)}</strong>.</p>
+        {thirdDayAllowed && <p>אם תתקבל הזמנה נוספת למפות האלה, תתבקשי להחזיר עד {returnDeadline(date, 2)}.</p>}
       </div>
       {state.success ? <div className={styles.contact}><h2>פרטי ההזמנה</h2><p><strong>שם:</strong> {name}</p><p><strong>טלפון:</strong> <span dir="ltr">{phone}</span></p>{email && <p><strong>מייל:</strong> <span dir="ltr">{email}</span></p>}</div> : (
         <form action={action} className={styles.form}>
