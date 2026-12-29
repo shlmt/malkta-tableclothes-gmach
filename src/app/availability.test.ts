@@ -45,20 +45,22 @@ test("ignores same-day handoffs of another type of cloth", () => {
   expect(cloth.pickupWithoutHandoff).toBe(10);
 });
 
-test("warns when an existing reservation needs the cloth on the third day", () => {
-  const [cloth] = availableStock([{ id: "cloth", quantity: 10 }], [reservation("2099-01-08", "2099-01-10", 3)], date("2099-01-04"), date("2099-01-05"));
-  expect(cloth.quantity).toBe(10);
-  expect(cloth.returnWithoutHandoff).toBe(7);
-});
-
-test("does not warn about a reservation starting after the third day", () => {
-  const [cloth] = availableStock([{ id: "cloth", quantity: 10 }], [reservation("2099-01-09", "2099-01-10", 3)], date("2099-01-04"), date("2099-01-05"));
-  expect(cloth.returnWithoutHandoff).toBe(10);
+// 2099-01-07 is a Wednesday, so its third day is Shabbat.
+test.each([
+  ["Shabbat", "2099-01-09", "2099-01-10", 7],
+  ["Sunday", "2099-01-10", "2099-01-11", 10],
+])("third day return before an order for %s", (_day, pickup, event, expected) => {
+  const [cloth] = availableStock([{ id: "cloth", quantity: 10 }], [reservation(pickup, event, 3)], date("2099-01-06"), date("2099-01-07"));
+  expect(cloth.freeOnThirdDay).toBe(expected);
 });
 
 test("does not count sequential reservations together on the third day", () => {
   const reservations = [reservation("2099-01-06", "2099-01-06", 4), reservation("2099-01-08", "2099-01-08", 4)];
   const [cloth] = availableStock([{ id: "cloth", quantity: 10 }], reservations, date("2099-01-04"), date("2099-01-05"));
-  expect(cloth.quantity).toBe(6);
-  expect(cloth.returnWithoutHandoff).toBe(6);
+  expect(cloth.freeOnThirdDay).toBe(6);
+});
+
+test("warns the next borrower when the previous one may return on the third day", () => {
+  const [cloth] = availableStock([{ id: "cloth", quantity: 10 }], [reservation("2099-01-06", "2099-01-07", 3)], date("2099-01-10"), date("2099-01-11"));
+  expect(cloth.pickupWithoutHandoff).toBe(7);
 });

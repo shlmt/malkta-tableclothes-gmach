@@ -19,8 +19,8 @@
 .form label { display: grid; gap: 7px; max-width: 440px; font-weight: 700; }
 .form input:not([type="hidden"]) { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid #cbbfba; border-radius: 4px; background: #fff; font: inherit; font-weight: 400; }
 .error { color: #9c2233; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
-.actions button { min-height: 48px; padding: 10px 20px; border: 1px solid #a53e50; border-radius: 4px; background: #a53e50; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; max-width: 440px; margin-top: 8px; }
+.actions button { flex: 1; min-height: 48px; padding: 10px 20px; border: 1px solid #a53e50; border-radius: 4px; background: #a53e50; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .actions button:disabled { opacity: .6; cursor: default; }
 .contact p { margin-top: 8px; text-align: start; }
 @media (max-width: 740px) {

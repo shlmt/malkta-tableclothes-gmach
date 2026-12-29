@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { formatDate, formatShortDate } from "./calendar-dates";
+import { orderNotices } from "./availability";
+import { formatDate, formatPickup, formatShortDate, returnDeadline } from "./calendar-dates";
 import type { Tablecloth } from "./catalog";
 import { createOrder } from "./order-action";
 import styles from "./order-form.module.css";
@@ -15,8 +16,7 @@ export default function OrderForm({ eventDate, pickupDate, items, onBack }: { ev
   const [email, setEmail] = useState("");
   const date = new Date(`${eventDate}T00:00:00Z`);
   const totalMaps = items.reduce((sum, item) => sum + item.selectedQuantity, 0);
-  const pickupConflict = state.success ? state.pickupConflict : items.some((item) => item.selectedQuantity > item.pickupWithoutHandoff);
-  const returnConflict = state.success ? state.returnConflict : items.some((item) => item.selectedQuantity > item.returnWithoutHandoff);
+  const { pickupConflict, returnConflict, thirdDayAllowed } = state.success ? state : orderNotices(items);
 
   return (
     <section className={styles.order} aria-labelledby="order-title">
@@ -25,7 +25,7 @@ export default function OrderForm({ eventDate, pickupDate, items, onBack }: { ev
       <div className={styles.summary}>
         <h2>סיכום ההזמנה</h2>
         <p>תאריך השמחה: <strong>{formatDate(date, "hebrew")} · {formatShortDate(date)}</strong></p>
-        <p>מועד איסוף: <strong>{formatShortDate(new Date(`${pickupDate}T00:00:00Z`))}</strong></p>
+        <p>מועד איסוף: <strong>{formatPickup(new Date(`${pickupDate}T00:00:00Z`))}</strong></p>
         {pickupConflict && <p className={styles.warning} role="status">חלק מהמפות חוזרות ביום האיסוף. יש לוודא עם המנהלת שהן הוחזרו לפני ההגעה.</p>}
         {returnConflict && <p className={styles.warning} role="status">חלק מהמפות נדרשות להזמנה נוספת סמוך למועד ההחזרה. יש להחזירן בתוך יומיים כדי שיספיקו לאיסוף הבא.</p>}
         <ul className={styles.items}>
@@ -39,7 +39,8 @@ export default function OrderForm({ eventDate, pickupDate, items, onBack }: { ev
           <strong className={styles.summaryTotal}>סה״כ מפות: {totalMaps}</strong>
           {!state.success && <button type="button" className={styles.summaryBack} disabled={pending} onClick={onBack}>חזרה לבחירת מפות</button>}
         </div>
-        <p>יש להחזיר את המפות מכובסות ויבשות בתוך יומיים לאחר השמחה.</p>
+        <p>יש להחזיר את המבסות ויבשות עד <strong>{returnDeadline(date, thirdDayAllowed ? 3 : 2)}</strong>.</p>
+        {thirdDayAllowed && <p>אם תתקבל הזמנה נוספת למה, תתבקשי להחזיר עד {returnDeadline(date, 2)}.</p>}
       </div>
       {state.success ? <div className={styles.contact}><h2>פרטי ההזמנה</h2><p><strong>שם:</strong> {name}</p><p><strong>טלפון:</strong> <span dir="ltr">{phone}</span></p>{email && <p><strong>מייל:</strong> <span dir="ltr">{email}</span></p>}</div> : (
         <form action={action} className={styles.form}>

@@ -2,10 +2,10 @@
 
 import { prisma } from "@/lib/db";
 import { Prisma } from "../generated/prisma/client";
-import { availableStock } from "./availability";
+import { availableStock, orderNotices } from "./availability";
 import { addDays } from "./calendar-dates";
 
-type OrderState = { error: string; success: boolean; pickupConflict?: boolean; returnConflict?: boolean };
+type OrderState = { error: string; success: boolean } & Partial<ReturnType<typeof orderNotices>>;
 
 function parseDate(value: unknown) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -24,7 +24,7 @@ function validDates(eventValue: unknown, pickupValue: unknown) {
 
 async function reservationsFor(database: Prisma.TransactionClient, pickupDate: Date, eventDate: Date) {
   return database.order.findMany({
-    where: { eventDate: { gte: addDays(pickupDate, -2), lte: addDays(eventDate, 5) } },
+    where: { eventDate: { gte: addDays(pickupDate, -3), lte: addDays(eventDate, 5) } },
     select: { eventDate: true, pickupDate: true, items: { select: { tableclothId: true, quantity: true } } },
   });
 }
@@ -87,10 +87,7 @@ export async function createOrder(_previous: OrderState, formData: FormData): Pr
           items: { create: items.map((item) => ({ tableclothId: item.id, quantity: item.quantity })) },
         },
       });
-      return {
-        pickupConflict: items.some((item) => item.quantity > (available.find((cloth) => cloth.id === item.id)?.pickupWithoutHandoff ?? 0)),
-        returnConflict: items.some((item) => item.quantity > (available.find((cloth) => cloth.id === item.id)?.returnWithoutHandoff ?? 0)),
-      };
+      return orderNotices(items.map((item) => ({ ...available.find((cloth) => cloth.id === item.id)!, selectedQuantity: item.quantity })));
     });
     if (!saved) return { error: "חלק מהמפות שבחרת כבר אינן זמינות. חזרי לבחירה ועדכני אותה.", success: false };
     return { error: "", success: true, ...saved };

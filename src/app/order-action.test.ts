@@ -32,8 +32,10 @@ beforeEach(() => {
   database.$transaction.mockImplementation((callback) => callback(database));
 });
 
+const saved = { error: "", success: true, pickupConflict: false, returnConflict: false, thirdDayAllowed: true };
+
 test("saves the order and selected quantities", async () => {
-  expect(await createOrder(initial, form())).toEqual({ error: "", success: true, pickupConflict: false, returnConflict: false });
+  expect(await createOrder(initial, form())).toEqual(saved);
   expect(database.order.create).toHaveBeenCalledWith({ data: {
     name: "שרה ישראלי", phone: "050-1234567", email: null, eventDate: new Date("2099-01-01T00:00:00Z"), pickupDate: new Date("2098-12-31T00:00:00Z"),
     items: { create: [{ tableclothId: "cloth-1", quantity: 2 }] },
@@ -43,7 +45,7 @@ test("saves the order and selected quantities", async () => {
 test("saves an optional email", async () => {
   const data = form();
   data.set("email", "  sara@example.com  ");
-  expect(await createOrder(initial, data)).toEqual({ error: "", success: true, pickupConflict: false, returnConflict: false });
+  expect(await createOrder(initial, data)).toEqual(saved);
   expect(database.order.create.mock.calls[0][0].data.email).toBe("sara@example.com");
 });
 
@@ -82,5 +84,5 @@ test("reports a same-day return discovered at submission", async () => {
     eventDate: new Date("2098-12-29T00:00:00Z"), pickupDate: new Date("2098-12-28T00:00:00Z"),
     items: [{ tableclothId: "cloth-1", quantity: 2 }],
   }]);
-  expect(await createOrder(initial, form())).toEqual({ error: "", success: true, pickupConflict: true, returnConflict: false });
+  expect(await createOrder(initial, form())).toEqual({ ...saved, pickupConflict: true });
 });

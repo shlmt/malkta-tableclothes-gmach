@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Circle, RectangleHorizontal, Square } from "lucide-react";
-import { addDays, formatDate, formatShortDate } from "./calendar-dates";
+import { addDays, formatDate, formatPickup } from "./calendar-dates";
 import EventCalendar from "./event-calendar";
 import OrderForm from "./order-form";
 import { getAvailability } from "./order-action";
@@ -17,6 +17,7 @@ export type Tablecloth = {
   quantity: number;
   pickupWithoutHandoff: number;
   returnWithoutHandoff: number;
+  freeOnThirdDay: number;
 };
 
 function displaySize(size: string) {
@@ -136,9 +137,9 @@ export default function Catalog({ today }: { today: string }) {
             {[-2, -1, 0].map((offset) => {
               const date = addDays(new Date(`${eventDate}T00:00:00Z`), offset);
               const value = date.toISOString().slice(0, 10);
-              if (value < today) return null;
+              if (value < today || (offset === 0 && date.getUTCDay() === 6)) return null;
               return <button type="button" className={styles.filterOption} key={value} aria-pressed={pickupDate === value} onClick={() => void loadAvailability(eventDate, value)}>
-                {offset === 0 ? "ביום השמחה" : offset === -1 ? "יום לפני" : "יומיים לפני"} · {formatShortDate(date)}
+                {offset === 0 ? "ביום השמחה" : offset === -1 ? "יום לפני" : "יומיים לפני"} · {formatPickup(date)}
               </button>;
             })}
           </div>

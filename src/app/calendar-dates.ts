@@ -88,6 +88,16 @@ export function formatDate(date: Date, calendar: "gregory" | "hebrew") {
   }).format(date);
 }
 
+export function formatPickup(date: Date) {
+  return `${date.getUTCDay() === 6 ? "מוצאי שבת " : ""}${formatShortDate(date)}`;
+}
+
+export function returnDeadline(eventDate: Date, daysAfter: 2 | 3) {
+  const date = addDays(eventDate, daysAfter);
+  const weekday = new Intl.DateTimeFormat("he-IL", { weekday: "long", timeZone: "UTC" }).format(date);
+  return `${date.getUTCDay() === 6 ? "מוצאי שבת" : weekday}, ${formatShortDate(date)}`;
+}
+
 export function formatShortDate(date: Date) {
   return new Intl.DateTimeFormat("he-IL-u-ca-gregory", {
     day: "numeric",
